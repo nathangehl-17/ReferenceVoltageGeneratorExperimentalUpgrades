@@ -21,6 +21,10 @@ Flash command:
 #define DIAG_SPI_BURST 0
 #define DIAG_BURST_MS 15000
 
+// Diagnostic: hold chip select active for this many extra ms after every SPI transfer so a slow or
+// untriggered scope can see it (a 1-byte transfer is only tens of us). 0 = normal operation.
+#define DIAG_CS_STRETCH_MS 0
+
 Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST);
 
 // SPI pin definitions
@@ -354,6 +358,9 @@ void spiTransfer(const uint8_t *data, uint8_t count) {
     Serial.println(rx, HEX); // newline after each byte
   }
 
+#if DIAG_CS_STRETCH_MS
+  delay(DIAG_CS_STRETCH_MS);
+#endif
   digitalWrite(NANO_CS_PIN, !CS_ACTIVE_LEVEL);
   SPI.endTransaction();
 }
